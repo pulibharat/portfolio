@@ -23,7 +23,7 @@ export default function Skills() {
     },
     {
       title: "AI & Computer Vision",
-      skills: ["OpenCV", "MediaPipe", "Deep Learning", "Neural Networks (CNNs)", "YOLOv8", "Image Processing"]
+      skills: ["OpenCV", "MediaPipe", "Deep Learning", "Neural Networks (CNNs)", "YOLOv8", "Image Processing", "RTSP Streaming"]
     },
     {
       title: "Tools & Frameworks",

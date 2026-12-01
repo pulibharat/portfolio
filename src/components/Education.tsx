@@ -9,7 +9,7 @@ export default function Education() {
       school: 'Vishnu Institute of Technology (Autonomous)',
       program: 'B.Tech in Artificial Intelligence and Machine Learning',
       period: '2024 - 2028',
-      grade: '9.1 CGPA',
+      grade: '9.07 CGPA',
       location: 'Andhra Pradesh, India',
       logo: '/vishnu.jpg',
     },

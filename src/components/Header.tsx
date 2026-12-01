@@ -5,9 +5,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 
+const trackedSections = ['projects', 'about', 'skills', 'experience', 'contact'];
+
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -15,6 +18,27 @@ export default function Header() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (pathname !== '/') return;
+
+    const sections = trackedSections
+      .map((id) => document.getElementById(id))
+      .filter((section): section is HTMLElement => section !== null);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const activeEntry = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+
+        if (activeEntry) setActiveSection(activeEntry.target.id);
+      },
+      { rootMargin: '-35% 0px -55% 0px' }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [pathname]);
 
   const navLinks = [
     { label: 'Work', href: '/#projects' },
@@ -44,33 +68,30 @@ export default function Header() {
           </Link>
           
           {/* Desktop Menu */}
-          <div className="hidden md:flex items-center gap-2 p-1.5 glass rounded-[2rem]">
+          <div className="hidden md:flex items-center gap-0.5 rounded-full border border-white/70 bg-white/45 p-1 shadow-[0_8px_30px_rgba(0,0,0,0.06)] backdrop-blur-2xl">
             {navLinks.map((link) => {
               const isMemories = link.label === 'Memories';
-              const isActive = isMemories && pathname === '/memories';
+              const sectionId = link.href.startsWith('/#') ? link.href.slice(2) : null;
+              const isActive = isMemories
+                ? pathname === '/memories'
+                : pathname === '/' && sectionId === activeSection;
 
               if (isMemories) {
                 return (
                   <Link
                     key={link.label}
                     href={link.href}
-                    className="group relative px-6 py-3 text-[10px] uppercase tracking-[0.2em] font-black text-black transition-all flex items-center gap-2"
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`group relative inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[10px] uppercase tracking-[0.2em] transition-all ${
+                      isActive
+                        ? 'bg-black/5 font-black text-black'
+                        : 'font-bold text-secondary hover:bg-black/5 hover:text-black'
+                    }`}
                   >
-                    <span className="relative z-10 flex items-center gap-1.5 font-black tracking-[0.22em]">
-                      <span className="group-hover:text-emerald-700 transition-colors">
-                        {link.label}
-                      </span>
-                      <span className="relative flex h-1.5 w-1.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-                      </span>
-                    </span>
-
-                    {/* Neon flashy line container */}
-                    <span className="absolute bottom-1.5 left-3.5 right-3.5 h-[2.5px] rounded-full bg-gradient-to-r from-emerald-500 via-teal-300 to-emerald-400 animate-neon-glow overflow-hidden transition-all duration-300 group-hover:h-[3px]">
-                      {/* Animated neon light beam */}
-                      <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white to-transparent animate-neon-shimmer" />
-                    </span>
+                    <span className="relative z-10 font-black tracking-[0.22em]">{link.label}</span>
+                    {isActive && (
+                      <span aria-hidden="true" className="absolute bottom-1.5 left-4 right-4 h-px rounded-full bg-black/50" />
+                    )}
                   </Link>
                 );
               }
@@ -79,9 +100,17 @@ export default function Header() {
                 <Link
                   key={link.label}
                   href={link.href}
-                  className="px-6 py-3 text-[10px] uppercase tracking-[0.2em] font-bold text-secondary hover:text-black hover:bg-black/5 rounded-full transition-all"
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`relative rounded-full px-4 py-2.5 text-[10px] uppercase tracking-[0.2em] transition-all ${
+                    isActive
+                      ? 'bg-black/5 font-black text-black'
+                      : 'font-bold text-secondary hover:bg-black/5 hover:text-black'
+                  }`}
                 >
                   {link.label}
+                  {isActive && (
+                    <span aria-hidden="true" className="absolute bottom-1.5 left-4 right-4 h-px rounded-full bg-black/50" />
+                  )}
                 </Link>
               );
             })}
@@ -126,6 +155,9 @@ export default function Header() {
             <div className="space-y-8 text-center">
               {navLinks.map((link, i) => {
                 const isMemories = link.label === 'Memories';
+                const isActive = isMemories && pathname === '/memories';
+                const sectionId = link.href.startsWith('/#') ? link.href.slice(2) : null;
+                const isActiveSection = !isMemories && pathname === '/' && sectionId === activeSection;
                 return (
                   <motion.div
                     key={link.label}
@@ -137,27 +169,27 @@ export default function Header() {
                       <div className="inline-block relative">
                         <Link
                           href={link.href}
-                          className="inline-flex items-center gap-3 text-4xl font-display font-black tracking-tight text-black hover:text-emerald-600 transition-colors"
+                          aria-current={isActive ? 'page' : undefined}
+                          className={`inline-flex items-center text-4xl font-display font-black tracking-tight transition-colors ${
+                            isActive ? 'text-black' : 'text-secondary hover:text-black'
+                          }`}
                           onClick={() => setIsMenuOpen(false)}
                         >
                           <span>{link.label}</span>
-                          <span className="relative flex h-2.5 w-2.5">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                          </span>
                         </Link>
-                        {/* Neon line under mobile Memories */}
-                        <div className="h-[3px] w-full mt-2 rounded-full bg-gradient-to-r from-emerald-500 via-teal-300 to-emerald-400 animate-neon-glow overflow-hidden relative">
-                          <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white to-transparent animate-neon-shimmer" />
-                        </div>
+                        {isActive && <div className="mx-auto mt-2 h-px w-3/4 rounded-full bg-black/50" />}
                       </div>
                     ) : (
                       <Link
                         href={link.href}
-                        className="block text-4xl font-display font-black tracking-tight hover:text-accent transition-colors"
+                        aria-current={isActiveSection ? 'location' : undefined}
+                        className={`block text-4xl font-display font-black tracking-tight transition-colors ${
+                          isActiveSection ? 'text-black' : 'hover:text-accent'
+                        }`}
                         onClick={() => setIsMenuOpen(false)}
                       >
                         {link.label}
+                        {isActiveSection && <span className="mx-auto mt-2 block h-px w-12 rounded-full bg-black/50" />}
                       </Link>
                     )}
                   </motion.div>

@@ -44,7 +44,7 @@ export default function Home() {
           <Certifications />
         </Section>
         
-        <Section id="achievements" title="Achievements">
+        <Section id="achievements">
           <Achievements />
         </Section>
 

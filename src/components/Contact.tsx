@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Github, Linkedin, Copy, Check } from 'lucide-react';
+import { Github, Linkedin, Copy, Check, Code2, Youtube } from 'lucide-react';
 
 // Custom Medium Icon
 const MediumIcon = ({ className }: { className?: string }) => (
@@ -61,7 +61,9 @@ export default function Contact() {
           {[
             { icon: Linkedin, label: 'LinkedIn', href: 'https://linkedin.com/in/pulibharat' },
             { icon: Github, label: 'GitHub', href: 'https://github.com/pulibharat' },
-            { icon: MediumIcon, label: 'Medium', href: 'https://medium.com/@pulibharat' }
+            { icon: MediumIcon, label: 'Medium', href: 'https://medium.com/@pulibharat' },
+            { icon: Code2, label: 'Codolio', href: 'https://codolio.com/profile/bharatpuli' },
+            { icon: Youtube, label: 'YouTube', href: 'https://www.youtube.com/@pulibharat7790' }
            ].map((social) => (
               <a 
                 key={social.label}

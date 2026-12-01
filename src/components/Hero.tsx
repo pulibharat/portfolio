@@ -3,7 +3,7 @@
 import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
 import { useRef } from 'react';
 
-import { Github, Linkedin } from 'lucide-react';
+import { Github, Linkedin, Youtube, Code2 } from 'lucide-react';
 
 export default function Hero() {
   const containerRef = useRef(null);
@@ -107,7 +107,9 @@ export default function Hero() {
                 {[
                   { icon: Linkedin, label: 'LinkedIn', href: 'https://linkedin.com/in/pulibharat' },
                   { icon: Github, label: 'GitHub', href: 'https://github.com/pulibharat' },
-                  { icon: MediumIcon, label: 'Medium', href: 'https://medium.com/@pulibharat' }
+                  { icon: MediumIcon, label: 'Medium', href: 'https://medium.com/@pulibharat' },
+                  { icon: Code2, label: 'Codolio', href: 'https://codolio.com/profile/bharatpuli' },
+                  { icon: Youtube, label: 'YouTube', href: 'https://www.youtube.com/@pulibharat7790' }
                  ].map((social) => (
                     <a 
                       key={social.label}
@@ -160,6 +162,7 @@ export default function Hero() {
                 { label: 'IIT Ropar Research Intern', icon: '🔬' },
                 { label: 'Spark Tank Finalist', icon: '🚀' },
                 { label: 'Aspire Leaders Alum', icon: '🌐' },
+                { label: 'Mitacs Globalink Interview', icon: '🌍' },
               ].map((chip) => (
                 <span
                   key={chip.label}

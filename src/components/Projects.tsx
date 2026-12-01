@@ -1,12 +1,26 @@
 'use client';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Github, ExternalLink, MousePointer2, Touchpad } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Github, ExternalLink, MousePointer2, Touchpad } from 'lucide-react';
 import GithubActivity from './GithubActivity';
+
+type Project = {
+  id: number;
+  title: string;
+  category: string;
+  group: string;
+  description: string;
+  image: string;
+  images?: string[];
+  github?: string;
+  demo?: string;
+  technologies: string[];
+};
 
 export default function Projects() {
   const [activeId, setActiveId] = useState<number | null>(null);
   const [filter, setFilter] = useState('All');
+  const [imageIndexes, setImageIndexes] = useState<Record<number, number>>({});
 
   const categories = [
     'All',
@@ -15,7 +29,26 @@ export default function Projects() {
     'Data & Analytics',
   ];
 
-  const projects = [
+  const projects: Project[] = [
+    {
+      id: 9,
+      title: 'SENTINEL — Real-Time ANPR & CCTV Intelligence',
+      category: 'Real-Time Computer Vision',
+      group: 'Computer Vision',
+      description: 'A real-time CCTV intelligence platform that detects and tracks vehicles, reads number plates, and brings camera feeds, searchable detection history, movement maps, and watchlist alerts together in one dashboard.',
+      image: '/sentinel/sentinel-dashboard.png',
+      images: [
+        '/sentinel/sentinel-dashboard.png',
+        '/sentinel/sentinel-live-camera.png',
+        '/sentinel/sentinel-detection-log.png',
+        '/sentinel/sentinel-evidence.png',
+        '/sentinel/sentinel-gis-tracking.png',
+        '/sentinel/sentinel-architecture.jpg',
+      ],
+      github: 'https://github.com/pulibharat/licence_plate_detection',
+      demo: 'https://drive.google.com/file/d/1w2Lxfx87ebNcbWzHLi_iWTbyzkptzDsT/view?usp=sharing',
+      technologies: ['YOLOv8n', 'ByteTrack', 'OpenCV', 'FastAPI', 'PostGIS'],
+    },
     {
       id: 1,
       title: 'Deep Q-Network (DQN)',
@@ -149,8 +182,17 @@ export default function Projects() {
 
       <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-20">
         <AnimatePresence mode="popLayout">
-          {filteredProjects.map((project, index) => {
+          {filteredProjects.map((project) => {
             const isActive = activeId === project.id;
+            const imageIndex = imageIndexes[project.id] ?? 0;
+            const changeImage = (direction: number) => {
+              const images = project.images;
+              if (!images?.length) return;
+              setImageIndexes((current) => ({
+                ...current,
+                [project.id]: (imageIndex + direction + images.length) % images.length,
+              }));
+            };
             
             return (
               <motion.div
@@ -167,11 +209,18 @@ export default function Projects() {
                 onClick={() => setActiveId(isActive ? null : project.id)}
                 className="relative w-full aspect-[16/10] rounded-[3rem] overflow-hidden bg-zinc-100 border border-black/5 group-hover:shadow-[0_20px_40px_-10px_rgba(0,0,0,0.1)] transition-all duration-700 cursor-pointer"
               >
-                 <div className={`absolute inset-0 transition-all z-10 duration-700 ${isActive ? 'bg-black/50 backdrop-blur-sm' : 'bg-black/0 lg:group-hover:bg-black/50 backdrop-blur-none lg:group-hover:backdrop-blur-sm'}`} />
-                 <img
-                  src={project.image}
+                 <div className={`pointer-events-none absolute inset-0 transition-all z-10 duration-700 ${isActive ? 'bg-black/50 backdrop-blur-sm' : 'bg-black/0 lg:group-hover:bg-black/50 backdrop-blur-none lg:group-hover:backdrop-blur-sm'}`} />
+                 <motion.img
+                  src={project.images?.[imageIndex] ?? project.image}
                   alt={project.title}
-                  className={`w-full h-full object-cover transition-transform duration-1000 ${isActive ? 'scale-105' : 'scale-100 group-hover:scale-105'}`}
+                  drag={project.images ? 'x' : false}
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.15}
+                  onDragEnd={(_, info) => {
+                    if (info.offset.x < -50) changeImage(1);
+                    if (info.offset.x > 50) changeImage(-1);
+                  }}
+                  className={`w-full h-full object-cover transition-transform duration-1000 ${project.images ? 'cursor-grab active:cursor-grabbing' : ''} ${isActive ? 'scale-105' : 'scale-100 group-hover:scale-105'}`}
                 />
                 
                 {/* Category Tag */}
@@ -182,8 +231,8 @@ export default function Projects() {
                 </div>
 
                 {/* Unified Overlay Links */}
-                <div className={`absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 transition-all duration-700 ${isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 lg:group-hover:opacity-100 lg:group-hover:translate-y-0'}`}>
-                   <div className="flex flex-col sm:flex-row gap-4">
+                <div className={`pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-4 transition-all duration-700 ${isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 lg:group-hover:opacity-100 lg:group-hover:translate-y-0'}`}>
+                   <div className="pointer-events-auto flex flex-col sm:flex-row gap-4">
                      {project.github && (
                        <a 
                         href={project.github} 
@@ -210,6 +259,48 @@ export default function Projects() {
                      )}
                    </div>
                 </div>
+
+                {project.images && project.images.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Previous project image"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        changeImage(-1);
+                      }}
+                      className="absolute left-4 top-1/2 z-40 -translate-y-1/2 rounded-full bg-white/90 p-2.5 text-black shadow-lg transition-transform hover:scale-110"
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next project image"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        changeImage(1);
+                      }}
+                      className="absolute right-4 top-1/2 z-40 -translate-y-1/2 rounded-full bg-white/90 p-2.5 text-black shadow-lg transition-transform hover:scale-110"
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </button>
+                    <div className="absolute bottom-5 left-1/2 z-40 flex -translate-x-1/2 gap-2">
+                      {project.images.map((image, index) => (
+                        <button
+                          key={image}
+                          type="button"
+                          aria-label={`Show project image ${index + 1}`}
+                          aria-current={index === imageIndex}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setImageIndexes((current) => ({ ...current, [project.id]: index }));
+                          }}
+                          className={`h-2 rounded-full transition-all ${index === imageIndex ? 'w-6 bg-white' : 'w-2 bg-white/60 hover:bg-white'}`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Text Content */}

@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ExternalLink, ArrowLeft } from 'lucide-react';
+import { ExternalLink, ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface Moment {
   id: number;
@@ -13,10 +14,32 @@ interface Moment {
   meta?: string;
   link?: string;
   linkLabel?: string;
+  carousel?: boolean;
 }
 
 export default function Memories() {
+  const [imageIndexes, setImageIndexes] = useState<Record<number, number>>({});
+
   const moments: Moment[] = [
+    {
+      id: 11,
+      title: 'Mitacs Globalink Internship — Interview Invitation',
+      tag: 'Research Opportunity',
+      images: ['/achievements/mitacs-globalink-interview.png'],
+      meta: 'University of Guelph · Nov 2026',
+      description:
+        'Invited to interview with Prof. Yulia Kotseruba after review of my application for the Mitacs Globalink Internship Program — an exciting step toward an international research opportunity.',
+    },
+    {
+      id: 10,
+      title: 'Real-Time Computer Vision — The Latency Lesson',
+      tag: 'Engineering Lessons',
+      images: ['/memories/sentinel-realtime-camera.png', '/memories/sentinel-camera-monitor.png'],
+      meta: 'Building and optimizing live camera pipelines',
+      description:
+        'Real-time AI depends on more than a fast model. Camera streams, network jitter, decoding, buffering, and GPU coordination can all add delay. Optimizing the full camera-to-screen pipeline has been one of my biggest lessons in production computer vision — and I’m still learning.',
+      carousel: true,
+    },
     {
       id: 1,
       title: 'Spark Tank — Finalist',
@@ -103,6 +126,13 @@ export default function Memories() {
     },
   ];
 
+  const changeImage = (momentId: number, imageCount: number, direction: number) => {
+    setImageIndexes((current) => ({
+      ...current,
+      [momentId]: ((current[momentId] ?? 0) + direction + imageCount) % imageCount,
+    }));
+  };
+
   return (
     <div className="space-y-16 md:space-y-24 max-w-7xl mx-auto">
       {/* Header section */}
@@ -150,7 +180,53 @@ export default function Memories() {
           >
             {/* Image side */}
             <div className="relative w-full md:w-[42%] shrink-0 aspect-[4/3] rounded-[2rem] md:rounded-[2.5rem] overflow-hidden bg-zinc-100 border border-black/5 shadow-xl">
-              {m.images.length === 1 ? (
+              {m.carousel ? (
+                <>
+                  <motion.img
+                    key={m.images[imageIndexes[m.id] ?? 0]}
+                    src={m.images[imageIndexes[m.id] ?? 0]}
+                    alt={`${m.title} photo ${(imageIndexes[m.id] ?? 0) + 1}`}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    drag="x"
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.15}
+                    onDragEnd={(_, info) => {
+                      if (info.offset.x < -50) changeImage(m.id, m.images.length, 1);
+                      if (info.offset.x > 50) changeImage(m.id, m.images.length, -1);
+                    }}
+                    className="absolute inset-0 h-full w-full cursor-grab object-cover active:cursor-grabbing"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Previous memory photo"
+                    onClick={() => changeImage(m.id, m.images.length, -1)}
+                    className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-2 text-black shadow-lg transition-transform hover:scale-110"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next memory photo"
+                    onClick={() => changeImage(m.id, m.images.length, 1)}
+                    className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-2 text-black shadow-lg transition-transform hover:scale-110"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                  <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+                    {m.images.map((image, index) => (
+                      <button
+                        key={image}
+                        type="button"
+                        aria-label={`Show memory photo ${index + 1}`}
+                        aria-current={index === (imageIndexes[m.id] ?? 0)}
+                        onClick={() => setImageIndexes((current) => ({ ...current, [m.id]: index }))}
+                        className={`h-2 rounded-full transition-all ${index === (imageIndexes[m.id] ?? 0) ? 'w-6 bg-white' : 'w-2 bg-white/60 hover:bg-white'}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : m.images.length === 1 ? (
                 <img
                   src={m.images[0]}
                   alt={m.title}
@@ -175,7 +251,7 @@ export default function Memories() {
                 <span className="px-4 py-1.5 glass rounded-full text-[9px] uppercase font-black tracking-[0.25em] text-secondary">
                   {m.tag}
                 </span>
-                <span className="text-[10px] font-black text-black/10">0{index + 1}</span>
+                <span className="text-[10px] font-black text-black/10">{String(index + 1).padStart(2, '0')}</span>
               </div>
 
               <h3 className="text-2xl md:text-3xl font-black tracking-tight leading-tight">
@@ -213,7 +289,7 @@ export default function Memories() {
       {/* Bottom return bar */}
       <div className="pt-12 border-t border-black/5 flex flex-col sm:flex-row items-center justify-between gap-6">
         <span className="text-xs text-zinc-400 font-bold uppercase tracking-widest">
-          End of Memories Gallery (09 Moments)
+          End of Memories Gallery ({String(moments.length).padStart(2, '0')} Moments)
         </span>
         <Link
           href="/"
